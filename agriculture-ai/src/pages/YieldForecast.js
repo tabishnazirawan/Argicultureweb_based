@@ -9,6 +9,8 @@ function YieldForecast() {
   const [area, setArea] = useState("");
   const [production, setProduction] = useState("");
   const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  
   const [error, setError] = useState("");
 
   const handleForecast = async () => {
@@ -16,6 +18,10 @@ function YieldForecast() {
       setError("Both area and production are required!");
       return;
     }
+
+    setLoading(true);
+    setError("");
+    setResult(null);
 
     try {
       const response = await fetch("http://127.0.0.1:5000/predict_yield", {
@@ -30,96 +36,123 @@ function YieldForecast() {
       const data = await response.json();
       if (response.ok) {
         setResult(data);
-        setError("");
       } else {
         setError(data.error || "Something went wrong");
-        setResult(null);
       }
     } catch (err) {
       setError("Backend not available. Check if server is running.");
-      setResult(null);
+    } finally {
+        setLoading(false);
     }
   };
 
   return (
-    <div className="relative flex h-auto min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gray-900">
-      <div className="flex-grow">
+    <div className="relative flex h-auto min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gray-900 font-sans text-gray-100 pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
+      
+      {/* Background Effects */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-emerald-600/20 rounded-full blur-[100px] opacity-20"></div>
+          <div className="absolute bottom-[20%] right-[-10%] w-80 h-80 bg-blue-600/20 rounded-full blur-[100px] opacity-20"></div>
+      </div>
+
+      <div className="flex-grow z-10">
         {/* Header */}
-        <header className="flex flex-col items-center p-6 text-center">
-          <img src={vector} alt="Agri-AI Logo" className="h-14 w-14 object-contain mb-2" />
-          <h1 className="text-2xl font-bold text-white">Agri-AI</h1>
-          <p className="text-sm text-white/70">Your smart farming assistant</p>
+        <header className="flex flex-col items-center p-6 text-center sticky top-0 bg-gray-900/50 backdrop-blur-md z-20 border-b border-white/5">
+          <div className="p-2 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-xl mb-2 border border-white/10 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+            <img src={vector} alt="Agri-AI Logo" className="h-8 w-8 object-contain" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 tracking-tight">Agri-Yield</h1>
+          <p className="text-xs text-gray-400 font-medium">Smart Farming Assistant</p>
         </header>
 
         {/* Card */}
-        <div className="flex justify-center items-center px-4">
-          <div className="w-full max-w-md bg-gray-800 rounded-2xl shadow-lg p-6 text-white">
-            <h2 className="text-xl font-semibold mb-4 text-center">Crop Yield Forecast</h2>
+        <main className="flex justify-center items-center mt-8 px-4">
+          <div className="w-full max-w-md bg-gray-800/40 backdrop-blur-xl rounded-3xl p-6 shadow-2xl border border-white/10 ring-1 ring-white/5 flex flex-col gap-6 transition-all hover:bg-gray-800/50">
+            
+            <div className="flex justify-between items-center">
+                <h2 className="text-lg font-bold text-gray-200 flex items-center gap-2">
+                    <span className="w-1 h-5 bg-emerald-500 rounded-full"></span>
+                    Yield Calculator
+                </h2>
+            </div>
 
-            <div className="space-y-3">
-              <input
-                type="text"
-                placeholder="Enter Area (Ha)"
-                value={area}
-                onChange={(e) => setArea(e.target.value)}
-                className="w-full p-2 rounded-lg bg-gray-700 text-white outline-none"
-              />
-              <input
-                type="number"
-                placeholder="Enter Production (tons)"
-                value={production}
-                onChange={(e) => setProduction(e.target.value)}
-                className="w-full p-2 rounded-lg bg-gray-700 text-white outline-none"
-              />
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400 ml-1 font-medium">Cultivation Area (Ha)</label>
+                <input
+                    type="text"
+                    placeholder="e.g. 50"
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                    className="w-full px-5 py-3.5 rounded-2xl bg-gray-900/60 text-white placeholder-gray-500 border border-white/10 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/20 transition-all shadow-inner"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-gray-400 ml-1 font-medium">Expected Production (Tons)</label>
+                <input
+                    type="number"
+                    placeholder="e.g. 120"
+                    value={production}
+                    onChange={(e) => setProduction(e.target.value)}
+                    className="w-full px-5 py-3.5 rounded-2xl bg-gray-900/60 text-white placeholder-gray-500 border border-white/10 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/20 transition-all shadow-inner"
+                />
+              </div>
 
               <button
                 onClick={handleForecast}
-                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg mt-2"
+                disabled={loading}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-bold shadow-lg shadow-emerald-900/40 hover:shadow-emerald-500/25 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
-                Get Yield Forecast
+                {loading ? (
+                    <span className="flex items-center justify-center gap-2">
+                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                        Calculating...
+                    </span>
+                ) : (
+                    "Get Yield Forecast"
+                )}
               </button>
             </div>
 
-            {/* Result/Error */}
-            {error && <p className="mt-4 text-red-400 text-sm text-center">{error}</p>}
+            {/* Error Message */}
+            {error && (
+                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-300 text-sm flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2">
+                <span className="text-xl">⚠️</span>
+                <p className="mt-0.5">{error}</p>
+              </div>
+            )}
+
+            {/* Result Display */}
             {result && result.predicted_yield !== undefined && (
-              <div className="mt-4 p-3 bg-gray-700 rounded-lg text-center">
-                <p className="text-green-400 font-medium">
-                  Predicted Yield: {result.predicted_yield.toFixed(2)} tons/ha
-                </p>
+              <div className="mt-2 p-5 bg-gradient-to-br from-emerald-900/30 to-gray-900/30 border border-emerald-500/20 rounded-2xl text-center shadow-lg animate-in fade-in zoom-in-95 ring-1 ring-emerald-500/10">
+                <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">Estimated Yield</p>
+                <div className="flex items-baseline justify-center gap-1.5">
+                    <span className="text-4xl font-extrabold text-white drop-shadow-sm">{result.predicted_yield.toFixed(2)}</span>
+                    <span className="text-sm text-gray-400 font-medium">tons/ha</span>
+                </div>
               </div>
             )}
           </div>
-        </div>
+        </main>
       </div>
 
-      {/* Footer / Navbar */}
-      <footer className="fixed bottom-0 left-0 right-0 bg-gray-800/80 backdrop-blur-sm border-t border-green-600/30">
-        <nav className="flex justify-around items-center pt-2 pb-3">
-          {/* Home */}
-          <Link to="/" className="flex flex-col items-center justify-end gap-1 text-gray-400 cursor-pointer">
-            <img src={home} alt="Home" className="h-8 w-10 object-contain" />
-            <p className="text-xs font-medium">Home</p>
-          </Link>
-
-          {/* Alerts */}
-          <Link
-            to="/Notification"
-            className="flex flex-col items-center justify-end gap-1 text-gray-400 cursor-pointer"
-          >
-            <img src={alertIcon} alt="alertIcon" className="h-8 w-10 object-contain" />
-            <p className="text-xs font-medium">Alerts</p>
-          </Link>
-
-          {/* Profile */}
-          <Link
-            to="/profile"
-            className="flex flex-col items-center justify-end gap-1 text-gray-400 cursor-pointer"
-          >
-            <img src={user} alt="Profile" className="h-8 w-10 object-contain" />
-            <p className="text-xs font-medium">Profile</p>
-          </Link>
-        </nav>
+      {/* Modern Floating Bottom Nav */}
+      <footer className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-6 pointer-events-none">
+          <nav className="bg-gray-900/80 backdrop-blur-xl border border-white/10 rounded-full px-8 py-4 shadow-2xl flex items-center gap-10 pointer-events-auto ring-1 ring-black/50">
+            <Link to="/" className="group flex flex-col items-center gap-1 relative">
+                <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-all text-[10px] bg-gray-800 text-white px-2 py-1 rounded">Home</div>
+                <img src={home} className="h-6 w-6 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 filter group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />
+            </Link>
+            <Link to="/Notification" className="group flex flex-col items-center gap-1 relative">
+                <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-all text-[10px] bg-gray-800 text-white px-2 py-1 rounded">Alerts</div>
+                <img src={alertIcon} className="h-6 w-6 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 filter group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />
+            </Link>
+            <Link to="/profile" className="group flex flex-col items-center gap-1 relative">
+                <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-all text-[10px] bg-gray-800 text-white px-2 py-1 rounded">Profile</div>
+                <img src={user} className="h-6 w-6 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300 filter group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />
+            </Link>
+          </nav>
       </footer>
     </div>
   );

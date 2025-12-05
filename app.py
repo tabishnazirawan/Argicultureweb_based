@@ -15,6 +15,9 @@ from keras.models import load_model
 from keras.preprocessing import image
 from flask_cors import CORS
 import requests
+from alert.alert_blueprint import alert_bp
+
+
 
 
 
@@ -23,6 +26,7 @@ import requests
 # Flask setup
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": os.getenv("FRONTEND_URL", "http://localhost:3000")}})
+app.register_blueprint(alert_bp)
 
 @app.route("/ping", methods=["GET"])
 def ping():
@@ -284,3 +288,5 @@ if os.name == "nt":
 
     print("✅ Backend starting on port 5000...")
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+
